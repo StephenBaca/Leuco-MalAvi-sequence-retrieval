@@ -1,0 +1,278 @@
+###### MalAvi data harvesting ####
+##Concept: Use the list of sequences pulled from BER2022 figure to harvest data with same names from MalAvi 
+
+#Download long sequences from malavi website: http://130.235.244.92/Malavi/fasta.html  Done March 5, 2025
+
+###search for sequence names in monolith MalAVI fasta
+# using grep and options to search for strings
+$ grep -A 1 -F -f Ber_tree_TreeList.txt MalAvi_Long.fasta | grep -v -x -- "--" > Ber_MalAvi_sequences.fasta
+
+###search for what was in list but not recovered from MalAvi
+
+#make list of all pulled sequences
+grep ">" Ber_MalAvi_sequences.fasta | cut -d ">" -f2 >> Pulled_seq_list.txt
+
+#compare list of pulled sequences to list of Ber sequences
+grep -v -f Pulled_seq_list.txt Ber_tree_TreeList.txt
+
+##OUTPUT##
+#Inspected file and figure for typos.
+
+L_ASTOT06 - typo - ASOT06 added
+L_ASTOT2 - typo - ASOT2 added
+L_ATN01 - typo - ATNO1 added
+OL897555
+OL897552
+OL897562
+L_ROF17 - typo - ROFI7 added
+OL897557
+OL897559
+OL897554
+OL897560
+L_TUMERIG18 - typo - L_TUMIG18 added 
+OL897543
+OL897544
+OL897556
+OL897550
+OL897545
+OL897553
+OL897547
+OL897551
+OL897549
+OL897548
+OL897546
+L_SYMBOR24 - typo - L_SYBOR24 added
+L_AFR05 - typo - L_AFR205 added 
+L_CAYOLI15 - typo - L_CYAOLI15 added 
+L_PERCAN-1 - typo - L_PERCAN01 added
+OL897561
+L_BOMGAR02 - typo - L_BOMGAR01
+L_ANTTRO02 - typo - L_ANTTRI02 added
+L_BURVIR05 - typo - L_BUVIR05 added
+
+
+#### Now can add any other data for a new matrix ####
+
+
+
+###### Morphospecies in BER2022 #######
+
+###make copy without L_ prefix
+
+#check
+sed 's/L_//g' Ber_tree_TreeList.txt
+
+#copy without L
+sed 's/L_//g' Ber_tree_TreeList.txt > Ber_tree_List_NoL.txt
+
+#check 
+cat Ber_tree_List_NoL.txt 
+
+#find lineages from BER with morphospecies info
+grep -f Ber_tree_List_NoL.txt MalAvi_morphospecies.txt >> morphos_in_BER2022.txt
+
+### No hits except false ones due to partial names  ###
+
+
+
+##### host data filtering ######
+
+## same thing, use list with out L_ prefix, -w flag to avoid false hits
+
+grep -w -f Ber_tree_List_NoL.txt MalAvi_hosts.txt > BER2022_lineage_hosts_location.txt
+
+## Check whats missing
+
+grep -w -f Ber_tree_List_NoL.txt MalAvi_hosts.txt | cut -f2 | sort -u > host_uniq_list.txt
+
+grep -v -f host_uniq_list.txt Ber_tree_List_NoL.txt 
+
+##output###
+#These lineages did not have host or locality data in MalAvi
+#some are BER lineages, or morphospecies 
+
+STAL3
+OL897555
+OL897552
+OL897562
+HESUP02
+ATBRU01
+ANILA01
+HEATR01
+ATPAL01
+ATSCHI01
+HESUP01
+ZOLEU02_Leucocytozoon_fringillinarum
+PROCAF03
+PROCAF02
+OL897557
+OL897559
+GALLUS06_Leucocytozoon_schoutedeni
+GALLUS07_Leucocytozoon_schoutedeni
+HEAME01_Leucocytozoon_quynzae
+OL897554
+OL897560
+COLBF08
+COLBF06
+OL897543
+OL897544
+OL897556
+OL897550
+OL897545
+OL897553
+OL897547
+OL897551
+OL897549
+OL897548
+OL897546
+PARUS54
+BUBO4
+PARUS52
+PARUS51
+AFR227
+OL897561
+COLBF15
+WW11
+DUTAE01
+DICYA01
+LANMER04
+EUPCAP01
+FASPA02_Leucocytozoon_californicus
+TFUS09
+TFUS08
+TFUS04_Leucocytozoon_fringillinarum
+COLBF22
+PROCAF04
+SIMUL01
+BUBO01_Leucocytozoon_danilewskyi
+
+
+
+###MalAvi Morphospecies list
+L_MYFUM01
+L_HESUP02
+L_HESUP01
+L_TFUS_11
+L_COHEL01
+L_HEAME01
+L_GRRUF_01
+L_BUBT2
+L_BUTJAM10
+L_BUTREG01
+L_ACNI04
+L_GALLUS05
+
+##by morphospecies:
+
+fringillum 
+L_MYFUM01
+L_HESUP02
+L_TFUS04
+
+majoris
+L_HESUP01
+L_TFUS_11
+
+
+L. quynzae
+L_COHEL01
+L_HEAME01
+
+L. pterotenuis ###Not included...
+L_GRRUF_01
+
+L. buteonis
+L_BUBT2
+L_BUTJAM10 (malavi)
+L_BUTREG01 (malavi)
+
+L. mathisi
+L_ACNI04
+
+caulleryi
+L_GALLUS05
+
+
+#### NCBI_genbank morphospecies list ####
+#most of these were pulled from the Colombians' paper
+#Accession numbers follow the names
+
+H_macrovacuolatus_KJ592828.1
+H_macrovacuolatus_KJ499987.1
+H_sp._jb1.JA27_AY733086.1
+P_vireonis_FJ168561.1
+P_relictum_AY733089.1
+L_caulleryi_KT290931.1
+L_caulleryi_MW600919.1
+L_caulleryi_AB302215.1
+L_caulleryi_LC550050.1
+P_gallinaceum_AB250690.1
+L_fringillinarum_FJ168564.1
+L_majoris_FJ168563.1
+L_simondi_MG734969.1
+L_simondi_MG734976.1
+L_simondi_MG734971.1
+L_sabrazesi_AB299369.1
+
+
+#### New Alignment iv.2025 notes. ####
+# Redoing all alignments to include as many seqeunces of Foil lab data as possible. 
+# Will list omitted sequences by source below. 
+
+### Wild Turkey ###
+#These data were relatively very clean
+WT-R-13_E02
+
+### Sentinel Turkey ###
+#The following blasted to Haemoproteus and aligns with H.macrovacuoulatus at least for a chunk of the sequence. Sequences otherwise very messy
+ST_435_D02 - removed messy 
+ST_436_E02
+ST_501_D06 - removed messy 
+ST_504_G06 - chunks blasting to turkey, and virtually nothin. Ambiguously aligned chunks removed. 
+ST_619_E02 - chunks blasting to turkey, and virtually nothing Ambiguously aligned chunks removed. 
+ST_636_B04 - either turkey or rando. 
+
+After preliminary tree, these are also grouped with Haemoproteus
+
+ST_639
+ST_681
+ST_683
+
+
+
+
+ST_682_C10 # example of partially very messy but with a chunk that aligned ok
+# messy spots blasting to Turkey, passerine birds. 
+# Blastn - showed areas that blasted to Leuco - removed problematic spots that blasted to turkey, etc and ambiguously aligned with Leuco and Haemoproteus samples
+
+
+##Culicoides haematopotus
+#all seqeunces either very short or a mess
+C_haem_10_B08_2024  #alignment looks like a disaster
+
+
+
+##Culicoides arboricola
+#samples with 2024-10-31 suffix
+C_arb_G07_2024 # not assembled to reference - blasts to turkey
+C_arb_B07_2024 # not assembled to reference - 
+C_arb_H07_2024 # assembled, but not aligning
+C_arb_A07_2024-10-31.ab1 - bad sequence - removed
+
+
+##Keeping only C07, DO7, A08, 
+
+
+##Culicoides crepuscularis
+#samples with 2024-10-31 suffix
+#samples not assembed to reference:
+C_crep_19_C09_2024 - partially aligns to 17_A09, but to what may be a region of contamination? Very messy part that doesn't align to reference
+C_crep_18_B09_2024
+C_crep_14_F08_2024 - partially aligns to 17_A09, but to what may be a region of contamination? Very messy part that doesn't align to reference
+
+
+
+
+# June2025: Full alignment refined to remove gaps. 
+# Checked for errors with translation table. Spurious base changes or gaps that result in reading frame shifts or spurious stop codon changed to N
+	#Except for some standalone Sentinel turkey sequences - homologizing amino acid reading frames would require too much editing, viewer influence. No attempt made to fix ready frames. 
